@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabaseEnv, supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
@@ -57,6 +58,20 @@ export default function Home() {
         >
           <SupabaseStatus />
         </Suspense>
+        <div className="mt-8 flex gap-3">
+          <Link
+            href="/login"
+            className="rounded-lg bg-black px-4 py-2 font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+          >
+            Sign in
+          </Link>
+          <Link
+            href="/account"
+            className="rounded-lg border border-zinc-300 px-4 py-2 font-medium text-black hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-800"
+          >
+            Your account
+          </Link>
+        </div>
       </div>
     </main>
   );

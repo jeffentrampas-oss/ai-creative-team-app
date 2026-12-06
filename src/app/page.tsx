@@ -66,6 +66,12 @@ export default function Home() {
             Sign in
           </Link>
           <Link
+            href="/clients"
+            className="rounded-lg border border-zinc-300 px-4 py-2 font-medium text-black hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-800"
+          >
+            Clients
+          </Link>
+          <Link
             href="/account"
             className="rounded-lg border border-zinc-300 px-4 py-2 font-medium text-black hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-800"
           >

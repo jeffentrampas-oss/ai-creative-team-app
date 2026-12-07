@@ -26,7 +26,7 @@ The database tables live in `supabase/migrations/`. Each file runs once, in name
 
 1. Open your Supabase project, then **SQL Editor** in the left menu.
 2. Press **New query**.
-3. Open the newest file in `supabase/migrations/`, copy all of it, and paste it in.
+3. Open the newest file in `supabase/migrations/` that you haven't run yet, copy all of it, and paste it in. If you're starting fresh, run every file, oldest first.
 4. Press **Run**. You should see "Success. No rows returned".
 
 The files are safe to run more than once.
@@ -45,6 +45,9 @@ The files are safe to run more than once.
 - `src/lib/supabase/server.ts`: Supabase client for the server
 - `src/app/clients/`: clients list, Add client form, client page and brand kit editor
 - `src/app/clients/actions.ts`: saves clients and brand kits (Server Actions)
+- `src/app/clients/[id]/requests/`: content requests for a client (new, view, edit)
+- `src/app/clients/requests-actions.ts`: saves content requests (Server Actions)
+- `src/app/clients/_components/request-options.ts`: the platform, content type, goal and status choices
 - `src/lib/auth.ts`: `requireUser()` sends signed-out visitors to /login
 - `supabase/migrations/`: database tables and Row Level Security rules
 - `src/proxy.ts`: keeps sign-in sessions fresh (Next.js 16 calls this "proxy", it used to be "middleware")

@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { DeleteClientButton } from "../_components/delete-client-button";
-import type { BrandKit } from "../_components/types";
-import { card, errorBox, h1, h2, muted, secondaryButton } from "../_components/ui";
+import { requireUser } from "@/lib/auth";
+import { FORMATS, PLATFORMS, formatDate, labelOf } from "../_components/request-options";
+import { StatusBadge } from "../_components/status-badge";
+import type { BrandKit, ContentRequest } from "../_components/types";
+import { card, errorBox, h1, h2, muted, primaryButton, secondaryButton } from "../_components/ui";
 import { getClientWithKit } from "./data";
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
@@ -73,6 +76,75 @@ function BrandKitView({ kit, editHref }: { kit: BrandKit | null; editHref: strin
   );
 }
 
+type RequestRow = Pick<ContentRequest, "id" | "title" | "platform" | "format" | "due_date" | "status">;
+
+// The client's content requests: open ones first (soonest due date on top), done ones last.
+async function RequestList({ clientId }: { clientId: string }) {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase
+    .from("content_requests")
+    .select("id, title, platform, format, due_date, status")
+    .eq("client_id", clientId)
+    .order("due_date", { ascending: true, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .returns<RequestRow[]>();
+
+  if (error) {
+    return (
+      <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+        Couldn&apos;t load content requests: {error.message}. If this says the table doesn&apos;t exist, run the
+        newest database setup file in the README first.
+      </p>
+    );
+  }
+  if (!data.length) {
+    return <p className={muted}>No content requests yet. Ask the team for a post, a reel, an email and more.</p>;
+  }
+
+  const rows = [...data.filter((r) => r.status !== "done"), ...data.filter((r) => r.status === "done")];
+  return (
+    <ul className="-mx-8 divide-y divide-zinc-200 dark:divide-zinc-800">
+      {rows.map((r) => (
+        <li key={r.id}>
+          <Link
+            href={`/clients/${clientId}/requests/${r.id}`}
+            className="flex items-center gap-4 px-8 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-medium text-black dark:text-zinc-50">{r.title}</span>
+              <span className={`block truncate ${muted}`}>
+                {[labelOf(PLATFORMS, r.platform), labelOf(FORMATS, r.format), r.due_date && `Due ${formatDate(r.due_date)}`]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </span>
+            <StatusBadge status={r.status} />
+            <span aria-hidden className="text-zinc-400">
+              ›
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function RequestsSection({ clientId }: { clientId: string }) {
+  return (
+    <section className={card}>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 className={h2}>Content requests</h2>
+        <Link href={`/clients/${clientId}/requests/new`} className={primaryButton}>
+          New content request
+        </Link>
+      </div>
+      <Suspense fallback={<p className={muted}>Loading requests...</p>}>
+        <RequestList clientId={clientId} />
+      </Suspense>
+    </section>
+  );
+}
+
 async function ClientDetail({ params, searchParams }: PageProps<"/clients/[id]">) {
   const { id } = await params;
   const { error } = await searchParams;
@@ -114,6 +186,8 @@ async function ClientDetail({ params, searchParams }: PageProps<"/clients/[id]">
           </div>
         </dl>
       </section>
+
+      <RequestsSection clientId={client.id} />
 
       <BrandKitView kit={kit} editHref={`/clients/${client.id}/brand-kit`} />
 

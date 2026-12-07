@@ -34,3 +34,19 @@ export type FormState = {
   fieldErrors?: Record<string, string>;
   values?: Record<string, string>;
 };
+
+export type ContentRequest = {
+  id: string;
+  client_id: string;
+  title: string;
+  platform: string;
+  format: string;
+  brief: string;
+  goal: string | null;
+  visual: string;
+  due_date: string | null;
+  status: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};

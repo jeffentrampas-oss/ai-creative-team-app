@@ -13,7 +13,7 @@ export function DeleteClientButton({ clientId, name }: { clientId: string; name:
       disabled={pending}
       className={dangerButton}
       onClick={() => {
-        if (confirm(`Delete ${name} and its brand kit? This can't be undone.`)) {
+        if (confirm(`Delete ${name} with its brand kit and content requests? This can't be undone.`)) {
           startTransition(() => deleteClient(clientId));
         }
       }}

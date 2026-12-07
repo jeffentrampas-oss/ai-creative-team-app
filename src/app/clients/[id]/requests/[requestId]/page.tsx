@@ -4,8 +4,10 @@ import { setRequestStatus } from "../../../requests-actions";
 import { DeleteRequestButton } from "../../../_components/delete-request-button";
 import { FORMATS, GOALS, PLATFORMS, STATUSES, VISUALS, formatDate, labelOf } from "../../../_components/request-options";
 import { StatusBadge } from "../../../_components/status-badge";
-import { card, errorBox, h1, input, muted, secondaryButton } from "../../../_components/ui";
-import { getRequest } from "../../data";
+import { card, errorBox, h1, h2, input, muted, secondaryButton } from "../../../_components/ui";
+import { getClientWithKit, getRequest } from "../../data";
+import { buildClaudeBrief } from "../../../_components/claude-brief";
+import { CopyForClaudeButton } from "../../../_components/copy-for-claude-button";
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -21,7 +23,11 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
 async function RequestDetail({ params, searchParams }: PageProps<"/clients/[id]/requests/[requestId]">) {
   const { id, requestId } = await params;
   const { error } = await searchParams;
-  const { client, request } = await getRequest(id, requestId);
+  // The full client and brand kit are only needed for the "Copy for Claude" text.
+  const [{ client, request }, { client: fullClient, kit }] = await Promise.all([
+    getRequest(id, requestId),
+    getClientWithKit(id),
+  ]);
   const base = `/clients/${client.id}/requests/${request.id}`;
 
   return (
@@ -59,6 +65,15 @@ async function RequestDetail({ params, searchParams }: PageProps<"/clients/[id]/
             <Detail label="Notes">{request.notes}</Detail>
           </div>
         </dl>
+      </section>
+
+      <section className={card}>
+        <h2 className={h2}>Make it with Claude</h2>
+        <p className={`${muted} mb-4 mt-1`}>
+          Copies this request, the client details and the brand kit as one brief. Paste it into Claude with
+          the AI Creative Team plugin installed.
+        </p>
+        <CopyForClaudeButton text={buildClaudeBrief(fullClient, kit, request)} />
       </section>
 
       <section className={card}>
